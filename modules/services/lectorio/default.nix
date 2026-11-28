@@ -3,7 +3,8 @@
 #
 # Secret: sops lectorio/env, the stack's .env (URLs, garage/S3/LiveKit secrets, mail).
 # Data: docker volumes lectorio_db, lectorio_garage-meta, lectorio_garage-data.
-# Backup: nightly pg_dump + garage volumes to the MDL NAS (/volume1/MDL/lectorio), 14 dumps kept.
+# Backup: nightly pg_dump + garage volumes to the MDL NAS (/volume1/MDL/lectorio), 14 dumps kept;
+# the pre-update dumps (predeploy/) 30 days.
 { config, pkgs, inputs, ... }:
 let
   src = inputs.lectorio;
@@ -109,6 +110,8 @@ in {
       ${docker} exec lectorio-db-1 pg_dump -U lectorio -Fc lectorio > ${backupDir}/db/lectorio-$(date +%F).dump.tmp
       mv ${backupDir}/db/lectorio-$(date +%F).dump.tmp ${backupDir}/db/lectorio-$(date +%F).dump
       find ${backupDir}/db -name 'lectorio-*.dump' -mtime +14 -delete
+      # The copies taken before an update (privacy policy: kept at most 30 days).
+      find ${backupDir}/predeploy -name '*.dump' -mtime +30 -delete
       for v in garage-meta garage-data; do
         rsync -a --delete /var/lib/docker/volumes/lectorio_$v/_data/ ${backupDir}/garage/$v/
       done
