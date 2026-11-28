@@ -162,11 +162,11 @@
     "lectorio": {
       "flake": false,
       "locked": {
-        "lastModified": 1795822023,
-        "narHash": "sha256-toLb/Eo4AZ3HK7B/8NOqefmep/GGqqd/xO9bQBorN3c=",
+        "lastModified": 1795873587,
+        "narHash": "sha256-2/Ug7pnHj3e2S4uDZTn1JJfnUDIvb9QibCZtUXkIcmE=",
         "owner": "MyDrift-user",
         "repo": "lectorio",
-        "rev": "5417fb95c9a44ffb9dfa59739bfc5ab12c25d4b2",
+        "rev": "6188cb5b63c53c9b12c4d85cfafec369fb6156d3",
         "type": "github"
       },
       "original": {
