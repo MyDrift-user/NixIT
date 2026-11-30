@@ -77,6 +77,9 @@ in {
     { key = "${name}-www"; name = "${domain} (www)"; fullDomain = "www.${domain}"; port = sites.${name}; sso = false; healthPath = "/robots.txt"; }
   ]) domains);
 
+  # Access logs at most 30 days, as the sites' privacy pages say (the NixOS default keeps 26 weeks).
+  services.logrotate.settings.nginx = { frequency = lib.mkForce "daily"; rotate = lib.mkForce 30; maxage = 30; };
+
   networking.firewall.allowedTCPPorts = lib.attrValues sites;
 
   systemd.tmpfiles.rules = [ "d /srv/wd-web 0755 root root -" ]
