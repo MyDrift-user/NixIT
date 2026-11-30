@@ -13,6 +13,13 @@ let
     wd-immobilien-finanz = 8083;
   };
 
+  # Public domains (owner, 2026-11-30): the bare domain is the site, www answers with a 301 to it.
+  # wd-consulting has no domain yet and stays LAN only.
+  domains = {
+    william-diana-consulting = "wdconsulting.ch";
+    wd-immobilien-finanz = "wdimmo.ch";
+  };
+
   security = name: ''
     include /srv/wd-web/${name}/*.nginx;
     add_header X-Frame-Options DENY always;
@@ -40,6 +47,8 @@ let
     extraConfig = ''
       absolute_redirect off;   # relative Location, right behind any proxy
       charset utf-8;
+    '' + lib.optionalString (domains ? ${name}) ''
+      if ($host = www.${domains.${name}}) { return 301 https://${domains.${name}}$request_uri; }
     '';
     locations = {
       "= /".return = "302 /de";
@@ -61,6 +70,12 @@ in {
     '';
     virtualHosts = lib.mapAttrs' (name: port: lib.nameValuePair name (vhost name port)) sites;
   };
+
+  # Public sites: no Pangolin login. www is its own resource; nginx sends it to the bare domain.
+  nixit.pangolin.resources = lib.concatLists (lib.mapAttrsToList (name: domain: [
+    { key = name; name = domain; fullDomain = domain; port = sites.${name}; sso = false; healthPath = "/robots.txt"; }
+    { key = "${name}-www"; name = "${domain} (www)"; fullDomain = "www.${domain}"; port = sites.${name}; sso = false; healthPath = "/robots.txt"; }
+  ]) domains);
 
   networking.firewall.allowedTCPPorts = lib.attrValues sites;
 
